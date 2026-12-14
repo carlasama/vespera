@@ -1,0 +1,62 @@
+/* Marca Véspera: cores, fontes, formas. Fonte da verdade para todo o app. */
+:root {
+  /* Paleta */
+  --verde-noite: #0e3b36;
+  --verde-noite-2: #164a44;
+  --verde-noite-3: #0a2a27;
+  --lima: #c6f432;
+  --lima-sombra: #8fb41c;
+  --coral: #ff6b4a;
+  --nevoa: #eaf4ef;
+  --tinta: #0a1f1c;
+  --cinza-texto: #4a5e5a;
+
+  /* Tipografia */
+  --fonte-titulo: 'Fredoka', ui-rounded, system-ui, sans-serif;
+  --fonte-texto: 'Atkinson Hyperlegible', system-ui, sans-serif;
+
+  /* Formas */
+  --raio: 1.25rem;
+  --raio-pilula: 999px;
+  --alvo-minimo: 3rem; /* 48 px */
+  --alvo-principal: 4rem; /* 64 px */
+
+  /* Movimento */
+  --duracao-noite: 400ms;
+  --duracao-dia: 180ms;
+}
+
+/* Dia (claro) */
+:root,
+[data-tema='dia'] {
+  --fundo: var(--nevoa);
+  --superficie: #ffffff;
+  --texto: var(--tinta);
+  --texto-suave: var(--cinza-texto);
+  --acao-fundo: var(--verde-noite);
+  --acao-texto: var(--lima);
+  --acao-degrau: var(--tinta);
+}
+
+/* Noite (escuro, calmo) */
+[data-tema='noite'] {
+  --fundo: var(--verde-noite);
+  --superficie: var(--verde-noite-2);
+  --texto: var(--nevoa);
+  --texto-suave: #a9c9c1;
+  --acao-fundo: var(--lima);
+  --acao-texto: var(--verde-noite);
+  --acao-degrau: var(--lima-sombra);
+}
+
+/* Reduzir animações: do sistema ou escolhido no app */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duracao-noite: 0ms;
+    --duracao-dia: 0ms;
+  }
+}
+[data-reduzir-animacoes='sim'] {
+  --duracao-noite: 0ms;
+  --duracao-dia: 0ms;
+}

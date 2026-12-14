@@ -1,0 +1,70 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--fundo);
+  color: var(--texto);
+  font-family: var(--fonte-texto);
+  font-size: 1.0625rem;
+  line-height: 1.45;
+  transition:
+    background-color var(--duracao-noite) ease,
+    color var(--duracao-noite) ease;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--fonte-titulo);
+  font-weight: 600;
+  line-height: 1.05;
+  margin: 0;
+}
+
+p {
+  margin: 0;
+}
+
+button {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--coral);
+  outline-offset: 3px;
+}
+
+/* Botão principal: "apertável", afunda ao toque */
+.botao-principal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: var(--alvo-principal);
+  border: 0;
+  border-radius: var(--raio-pilula);
+  background: var(--acao-fundo);
+  color: var(--acao-texto);
+  font-family: var(--fonte-titulo);
+  font-weight: 700;
+  font-size: 1.375rem;
+  box-shadow: 0 6px 0 var(--acao-degrau);
+  cursor: pointer;
+  transition:
+    transform var(--duracao-dia) ease,
+    box-shadow var(--duracao-dia) ease;
+}
+
+.botao-principal:active {
+  transform: translateY(6px);
+  box-shadow: 0 0 0 var(--acao-degrau);
+}

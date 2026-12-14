@@ -1,0 +1,58 @@
+# Véspera
+
+**Prepare hoje. Só faça amanhã.**
+
+Web app (PWA instalável no celular) para adultos com TDAH transformarem uma intenção em hábito por vez, preparando na véspera o que é difícil fazer na hora. Não é tratamento e não promete cura.
+
+## Rodar no computador
+
+Requer Node 22 (veja `.nvmrc`).
+
+```bash
+npm install
+npm run dev        # abre em http://localhost:5173
+```
+
+## Verificações
+
+```bash
+npm run lint       # estilo e erros comuns
+npm run typecheck  # tipos do TypeScript
+npm test           # testes das regras (src/regras)
+npm run e2e        # testes no navegador, incluindo acessibilidade (axe)
+```
+
+O GitHub Actions roda todas elas em cada pull request (`.github/workflows/ci.yml`).
+
+## Publicar (Cloudflare Pages)
+
+Na Cloudflare: **Workers & Pages → Create → Pages → Connect to Git**, escolha este repositório e use:
+
+- Framework preset: **None**
+- Build command: `npm run build`
+- Build output directory: `dist`
+- Variável de ambiente: `NODE_VERSION` = `22`
+
+Cada push na `main` publica o app; cada pull request ganha um link de teste próprio.
+Os cabeçalhos de segurança ficam em `public/_headers`.
+
+## Estrutura
+
+```
+src/
+  regras/        regras do método, puras e testadas (tema, sequência, 66 dias…)
+  styles/        marca: tokens.css (cores, fontes, formas) e base.css
+  App.tsx        telas
+e2e/             testes de ponta a ponta com Playwright
+public/icons/    ícones do app (gerados com `npm run icons`)
+```
+
+## Marca
+
+- Cores: verde-noite `#0E3B36`, lima `#C6F432`, coral `#FF6B4A`, névoa `#EAF4EF`, tinta `#0A1F1C`.
+- Fontes: Fredoka (títulos) e Atkinson Hyperlegible (texto), servidas pelo próprio app.
+- Tema automático: escuro do lembrete da véspera até a hora do hábito; claro no resto do dia.
+
+## Privacidade
+
+Dados tratados como pessoais sensíveis (LGPD). Sem venda de dados, sem rastreadores de terceiros, com exportação e exclusão de conta. Os detalhes estão no documento de arquitetura.

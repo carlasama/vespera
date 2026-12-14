@@ -1,0 +1,31 @@
+.inicio {
+  min-height: 100dvh;
+  max-width: 30rem;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.inicio__marca {
+  width: 4.5rem;
+  height: 4.5rem;
+}
+
+.inicio__nome {
+  font-size: clamp(3.5rem, 16vw, 5.5rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.inicio__promessa {
+  font-family: var(--fonte-titulo);
+  font-weight: 600;
+  font-size: 1.5rem;
+}
+
+.inicio__nota {
+  color: var(--texto-suave);
+}
