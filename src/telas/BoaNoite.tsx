@@ -1,0 +1,56 @@
+import { aceitarPlanoDeitar, recusarPlanoDeitar } from '../dados/acoes';
+import type { Config, Habito, Registro } from '../dados/db';
+import { formatarHora } from '../regras/deitar';
+import { paraMinutos } from '../regras/tema';
+import { hora } from '../ui/formato';
+import { IconeLua } from '../ui/Icones';
+
+interface Props {
+  habito: Habito;
+  registro: Registro;
+  config: Config;
+  dia: string;
+}
+
+/** Depois de "fui deitar": boa-noite, e o convite para deitar mais cedo aos poucos. */
+export function BoaNoite({ habito, registro, config, dia }: Props) {
+  const deitouAs = registro.fuiDeitarEm ? new Date(registro.fuiDeitarEm) : null;
+  const meta = formatarHora(paraMinutos(config.horaDeitar) - 45);
+  const perguntar = !config.planoDeitar && !config.planoDeitarRecusado;
+
+  return (
+    <main className="tela tela--noite tela--centro">
+      <div className="empurra" />
+      <div className="lua">
+        <IconeLua />
+      </div>
+      <h1 className="titulo">
+        Tudo pronto.
+        <br />
+        Boa noite.
+      </h1>
+      <p className="sub suave">
+        Amanhã é só seguir o plano: {habito.gatilho} às {hora(habito.horaHabito)}, depois {habito.primeiraAcao}.
+      </p>
+      {deitouAs && (
+        <p className="suave">
+          Deitou às {deitouAs.getHours()}h{String(deitouAs.getMinutes()).padStart(2, '0')} · anotado
+        </p>
+      )}
+      <div className="empurra" />
+      {perguntar && (
+        <div className="cartao cartao--noite">
+          <p>
+            Quer ir adiantando a hora de deitar, 15 min a cada 3 dias, até {hora(meta)}?
+          </p>
+          <button type="button" className="botao-principal botao-principal--menor" onClick={() => void aceitarPlanoDeitar(config.horaDeitar, meta, dia)}>
+            Sim, aos poucos
+          </button>
+          <button type="button" className="botao-secundario" onClick={() => void recusarPlanoDeitar()}>
+            Agora não
+          </button>
+        </div>
+      )}
+    </main>
+  );
+}
