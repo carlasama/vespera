@@ -39,7 +39,6 @@ test('o começo leva à primeira véspera, em 3 telas', async ({ page }) => {
   await semProblemasDeAcessibilidade(page);
   await completarComeco(page);
   await expect(page.getByRole('heading', { name: 'Sua primeira véspera' })).toBeVisible();
-  await expect(page.locator('html')).toHaveAttribute('data-tema', 'noite');
   await expect(page.getByRole('list', { name: 'Checklist da véspera' }).getByRole('button')).toHaveCount(4);
 });
 
@@ -82,7 +81,6 @@ test('de manhã: "Fiz" em 1 toque, com desfazer', async ({ page }) => {
 
   await page.getByRole('button', { name: /^Fiz/ }).click();
   await expect(page.getByRole('heading', { name: 'Feito.' })).toBeVisible();
-  await expect(page.locator('html')).toHaveAttribute('data-tema', 'dia');
   await semProblemasDeAcessibilidade(page);
 
   await page.getByRole('button', { name: 'Toquei sem querer: desfazer' }).click();
@@ -102,7 +100,7 @@ test('de manhã: "Hoje não deu" é neutro e o motivo é opcional', async ({ pag
 
   // "Preparar agora" abre a véspera de amanhã antes da hora.
   await page.getByRole('button', { name: 'Preparar agora' }).click();
-  await expect(page.getByRole('heading', { name: 'Deixa a manhã pronta' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Acenda a véspera' })).toBeVisible();
 });
 
 test('funciona sem internet depois da primeira visita', async ({ page, context }) => {

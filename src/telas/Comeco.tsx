@@ -2,6 +2,7 @@ import { useId, useState } from 'react';
 import { criarHabito } from '../dados/acoes';
 import { CATALOGO, MAX_ITENS_VESPERA, modeloPersonalizado, type ModeloHabito } from '../regras/catalogo';
 import { IconeCheck, IconeMais } from '../ui/Icones';
+import { IconePixel, type NomeIcone } from '../ui/pixel';
 
 /** O começo: 3 telas, uma decisão em cada. */
 export function Comeco() {
@@ -69,6 +70,15 @@ function Passos({ atual }: { atual: number }) {
   );
 }
 
+function Cabeca({ titulo, icone }: { titulo: string; icone: NomeIcone }) {
+  return (
+    <div className="cabeca">
+      <h1 className="titulo">{titulo}</h1>
+      <IconePixel nome={icone} escala={3} />
+    </div>
+  );
+}
+
 function Voltar({ onClick }: { onClick: () => void }) {
   return (
     <button type="button" className="link-voltar" onClick={onClick}>
@@ -85,7 +95,7 @@ function PassoHabito({ modelo, escolher, seguir }: { modelo: ModeloHabito | null
 
   return (
     <>
-      <h1 className="titulo">Qual hábito vem primeiro?</h1>
+      <Cabeca titulo="Qual hábito vem primeiro?" icone="torre" />
       <p className="sub">Um de cada vez. Menos coisa pra segurar na cabeça.</p>
       <div className="lista">
         {CATALOGO.map((m) => (
@@ -158,7 +168,7 @@ function PassoPlano({ modelo, gatilho, setGatilho, horaHabito, setHoraHabito, ac
   return (
     <>
       <Voltar onClick={voltar} />
-      <h1 className="titulo">Monte seu plano</h1>
+      <Cabeca titulo="Monte seu plano" icone="lua" />
       <p className="sub">Decidir antes o “quando” e o “o quê” ajuda a começar sem pensar.</p>
       <div className="plano">
         <label htmlFor={ids.gatilho} className="plano__rotulo">
@@ -230,7 +240,7 @@ function PassoVespera({ sugestoes, itens, setItens, voltar, concluir }: PropsVes
   return (
     <>
       <Voltar onClick={voltar} />
-      <h1 className="titulo">O que dá pra deixar pronto hoje?</h1>
+      <Cabeca titulo="O que dá pra deixar pronto hoje?" icone="lanterna" />
       <p className="sub">Cada coisa aqui é uma decisão a menos amanhã. Até {MAX_ITENS_VESPERA} itens.</p>
       <div className="chips">
         {opcoes.map((t) => {
@@ -239,7 +249,7 @@ function PassoVespera({ sugestoes, itens, setItens, voltar, concluir }: PropsVes
             <button key={t} type="button" className="chip" aria-pressed={marcado} disabled={!marcado && cheio} onClick={() => alternar(t)}>
               {marcado && (
                 <span className="chip__marca">
-                  <IconeCheck tamanho={14} />
+                  <IconeCheck tamanho={16} />
                 </span>
               )}
               {t}

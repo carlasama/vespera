@@ -2,7 +2,8 @@ import { useId, useState } from 'react';
 import { alternarItem, fuiDeitar, mudarHoraDeitar } from '../dados/acoes';
 import type { Habito, ItemVespera, Registro } from '../dados/db';
 import { hora, quando } from '../ui/formato';
-import { IconeCheck } from '../ui/Icones';
+import { IconePixel, Janelinha } from '../ui/pixel';
+import { Janela } from '../ui/Janela';
 import { celebrar } from '../ui/celebrar';
 
 interface Props {
@@ -16,40 +17,42 @@ interface Props {
   primeiraVez: boolean;
 }
 
-/** A noite: checklist da véspera, hora de deitar e "fui deitar". */
+/** A noite: cada item pronto acende uma janela. Depois, hora de deitar e "fui deitar". */
 export function Noite({ agora, habito, itens, registro, dia, horaDeitar, temPlano, primeiraVez }: Props) {
   const feitos = new Set(registro?.itensFeitos ?? []);
   const quantos = itens.filter((i) => feitos.has(i.id)).length;
   const falta = itens.length - quantos;
 
   return (
-    <main className="tela tela--noite">
-      <p className="topo">{quando(agora)}</p>
-      <h1 className="titulo">{primeiraVez ? 'Sua primeira véspera' : 'Deixa a manhã pronta'}</h1>
-      <p className="sub suave">
-        {falta === 0 ? 'Tudo pronto.' : `${quantos} de ${itens.length} prontas.${quantos > 0 ? ' Falta pouco.' : ''}`}
+    <main className="tela">
+      <p className="etiqueta">{quando(agora)}</p>
+      <h1 className="titulo titulo--grande">{primeiraVez ? 'Sua primeira véspera' : 'Acenda a véspera'}</h1>
+      <p className="sub suave" aria-live="polite">
+        {falta === 0 ? 'Tudo pronto.' : 'Cada coisa pronta acende uma janela.'}
       </p>
-      <ul className="lista" aria-label="Checklist da véspera">
-        {itens.map((item) => {
-          const marcado = feitos.has(item.id);
-          return (
-            <li key={item.id}>
-              <button
-                type="button"
-                className="item"
-                aria-pressed={marcado}
-                onClick={() => {
-                  void alternarItem(habito.id, dia, item.id);
-                  if (!marcado && falta === 1) celebrar(false);
-                }}
-              >
-                <span className="item__marca">{marcado && <IconeCheck />}</span>
-                {item.texto}
-              </button>
-            </li>
-          );
-        })}
-      </ul>
+      <Janela rotulo={`checklist · ${quantos} de ${itens.length}`}>
+        <ul className="lista" aria-label="Checklist da véspera">
+          {itens.map((item) => {
+            const marcado = feitos.has(item.id);
+            return (
+              <li key={item.id}>
+                <button
+                  type="button"
+                  className="item"
+                  aria-pressed={marcado}
+                  onClick={() => {
+                    void alternarItem(habito.id, dia, item.id);
+                    if (!marcado && falta === 1) celebrar(false);
+                  }}
+                >
+                  <Janelinha acesa={marcado} />
+                  {item.texto}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </Janela>
       <HoraDeDeitar horaDeitar={horaDeitar} temPlano={temPlano} habito={habito} />
       <div className="empurra" />
       <button type="button" className="botao-principal" onClick={() => void fuiDeitar(habito.id, dia)}>
@@ -64,35 +67,39 @@ function HoraDeDeitar({ horaDeitar, temPlano, habito }: { horaDeitar: string; te
   const [editando, setEditando] = useState(false);
   const id = useId();
   return (
-    <div className="cartao cartao--tracejado">
-      {editando && !temPlano ? (
-        <label htmlFor={id} className="campo-hora">
-          Hora de deitar
-          <input
-            id={id}
-            type="time"
-            autoFocus
-            defaultValue={horaDeitar}
-            onBlur={(e) => {
-              if (e.target.value) void mudarHoraDeitar(e.target.value);
-              setEditando(false);
-            }}
-          />
-        </label>
-      ) : (
-        <>
-          Hora de deitar: <b>{hora(horaDeitar)}</b>
-          {!temPlano && (
-            <button type="button" className="link-inline" onClick={() => setEditando(true)}>
-              mudar
-            </button>
+    <Janela rotulo="deitar">
+      <div className="janela__corpo--icone">
+        <IconePixel nome="lanterna" escala={4} />
+        <div>
+          {editando && !temPlano ? (
+            <label htmlFor={id} className="campo-hora">
+              Hora de deitar
+              <input
+                id={id}
+                type="time"
+                autoFocus
+                defaultValue={horaDeitar}
+                onBlur={(e) => {
+                  if (e.target.value) void mudarHoraDeitar(e.target.value);
+                  setEditando(false);
+                }}
+              />
+            </label>
+          ) : (
+            <p className="deitar__hora">
+              Hora de deitar: <b className="destaque">{hora(horaDeitar)}</b>
+              {!temPlano && (
+                <button type="button" className="link-inline" onClick={() => setEditando(true)}>
+                  mudar
+                </button>
+              )}
+            </p>
           )}
-        </>
-      )}
-      <br />
-      <span className="suave">
-        Amanhã: {habito.gatilho} às {hora(habito.horaHabito)}, depois {habito.primeiraAcao}.
-      </span>
-    </div>
+          <p className="suave">
+            Amanhã: {habito.gatilho} às {hora(habito.horaHabito)}, depois {habito.primeiraAcao}.
+          </p>
+        </div>
+      </div>
+    </Janela>
   );
 }

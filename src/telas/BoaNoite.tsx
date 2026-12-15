@@ -3,7 +3,8 @@ import type { Config, Habito, Registro } from '../dados/db';
 import { formatarHora } from '../regras/deitar';
 import { paraMinutos } from '../regras/tema';
 import { hora } from '../ui/formato';
-import { IconeLua } from '../ui/Icones';
+import { IconePixel } from '../ui/pixel';
+import { Janela } from '../ui/Janela';
 
 interface Props {
   habito: Habito;
@@ -19,12 +20,10 @@ export function BoaNoite({ habito, registro, config, dia }: Props) {
   const perguntar = !config.planoDeitar && !config.planoDeitarRecusado;
 
   return (
-    <main className="tela tela--noite tela--centro">
+    <main className="tela tela--centro">
       <div className="empurra" />
-      <div className="lua">
-        <IconeLua />
-      </div>
-      <h1 className="titulo">
+      <IconePixel nome="lua" escala={8} />
+      <h1 className="titulo titulo--grande">
         Tudo pronto.
         <br />
         Boa noite.
@@ -39,17 +38,21 @@ export function BoaNoite({ habito, registro, config, dia }: Props) {
       )}
       <div className="empurra" />
       {perguntar && (
-        <div className="cartao cartao--noite">
-          <p>
-            Quer ir adiantando a hora de deitar, 15 min a cada 3 dias, até {hora(meta)}?
-          </p>
-          <button type="button" className="botao-principal botao-principal--menor" onClick={() => void aceitarPlanoDeitar(config.horaDeitar, meta, dia)}>
-            Sim, aos poucos
-          </button>
-          <button type="button" className="botao-secundario" onClick={() => void recusarPlanoDeitar()}>
-            Agora não
-          </button>
-        </div>
+        <Janela rotulo="aos poucos" className="janela--sombra">
+          <div className="grupo">
+            <p>Quer ir adiantando a hora de deitar, 15 min a cada 3 dias, até {hora(meta)}?</p>
+            <button
+              type="button"
+              className="botao-principal botao-principal--menor"
+              onClick={() => void aceitarPlanoDeitar(config.horaDeitar, meta, dia)}
+            >
+              Sim, aos poucos
+            </button>
+            <button type="button" className="botao-secundario" onClick={() => void recusarPlanoDeitar()}>
+              Agora não
+            </button>
+          </div>
+        </Janela>
       )}
     </main>
   );

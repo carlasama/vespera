@@ -73,13 +73,6 @@ export function App() {
   }
   if (naoDeuAberto && habito && registroHoje?.resultado === 'nao-deu') tela = 'dia-resolvido';
 
-  const temaNoite = tela === 'noite' || tela === 'boa-noite';
-  useEffect(() => {
-    document.documentElement.dataset.tema = temaNoite ? 'noite' : 'dia';
-    const cor = temaNoite ? '#0e3b36' : tela === 'momento' ? '#c6f432' : '#eaf4ef';
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', cor);
-  }, [temaNoite, tela]);
-
   // Ao trocar de tela, o foco vai para o título (leitores de tela anunciam a mudança).
   const chave = `${tela}-${naoDeuAberto}`;
   useEffect(() => {

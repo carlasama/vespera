@@ -26,7 +26,9 @@ export function celebrar(forte = true): void {
     startVelocity: forte ? 38 : 24,
     ticks: 140,
     origin: { y: 0.55 },
-    colors: ['#C6F432', '#FF6B4A', '#0E3B36', '#FFFFFF'],
+    colors: ['#F2A93B', '#7C86E8', '#EEF1FA'],
+    shapes: ['square'],
+    flat: true,
     disableForReducedMotion: true,
   });
   navigator.vibrate?.(forte ? [20, 40, 30] : 15);
