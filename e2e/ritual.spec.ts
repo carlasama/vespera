@@ -30,6 +30,8 @@ async function completarComeco(page: Page) {
   await page.getByLabel('Outro item').fill('Café programado');
   await page.getByRole('button', { name: 'Adicionar' }).click();
   await page.getByRole('button', { name: 'Começar hoje à noite' }).click();
+  // Espera o hábito ser salvo antes de qualquer mudança de hora.
+  await expect(page.getByRole('heading', { name: 'Sua primeira véspera' })).toBeVisible();
 }
 
 test('o começo leva à primeira véspera, em 3 telas', async ({ page }) => {
