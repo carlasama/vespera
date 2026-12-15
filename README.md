@@ -49,8 +49,9 @@ public/icons/    ícones do app (gerados com `npm run icons`)
 
 ## Marca
 
-- Cores: verde-noite `#0E3B36`, lima `#C6F432`, coral `#FF6B4A`, névoa `#EAF4EF`, tinta `#0A1F1C`.
-- Fontes: Fredoka (títulos) e Atkinson Hyperlegible (texto), servidas pelo próprio app.
+- Direção D2 · janelas (dark fantasy): fundo noite `#08091A`, linha lilás `#7C86E8`, texto osso `#EEF1FA`, névoa `#A9B0E0`, janela âmbar `#F2A93B`. Sempre escuro.
+- Ícones em pixel gerados em código (`src/ui/pixel.tsx`); cartões em forma de janela (`src/ui/Janela.tsx`).
+- Fontes: Pixelify Sans (títulos) e Atkinson Hyperlegible (texto), servidas pelo próprio app.
 - Tema automático: escuro do lembrete da véspera até a hora do hábito; claro no resto do dia.
 
 ## Privacidade

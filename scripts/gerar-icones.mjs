@@ -1,17 +1,13 @@
 // Gera os PNGs do app a partir do desenho do ícone, usando o Chromium do Playwright.
 // Uso: npm run icons
 import { chromium } from '@playwright/test';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
 
-const desenho = (pad) => `<!doctype html><html><body style="margin:0">
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-<rect width="512" height="512" fill="#0E3B36"/>
-<g transform="translate(${pad} ${pad}) scale(${(512 - 2 * pad) / 512})">
-<clipPath id="c"><rect x="0" y="0" width="512" height="290"/></clipPath>
-<circle cx="256" cy="290" r="140" fill="#C6F432" clip-path="url(#c)"/>
-<rect x="96" y="318" width="320" height="28" rx="14" fill="#C6F432"/>
-<rect x="156" y="370" width="200" height="28" rx="14" fill="#C6F432"/>
-</g></svg></body></html>`;
+// O desenho é o próprio favicon (lua em pixel); aqui só muda a margem.
+const favicon = await readFile('public/icons/favicon.svg', 'utf8');
+const desenho = (pad) => `<!doctype html><html><body style="margin:0;background:#08091A">
+<div style="width:512px;height:512px;display:flex;align-items:center;justify-content:center">
+<div style="width:${512 - 2 * pad}px;height:${512 - 2 * pad}px">${favicon.replace('<svg ', '<svg width="100%" height="100%" ')}</div></div></body></html>`;
 
 const saidas = [
   { arquivo: 'icon-192.png', tamanho: 192, pad: 0 },

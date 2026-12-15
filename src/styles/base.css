@@ -6,6 +6,7 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  background: var(--fundo);
 }
 
 body {
@@ -16,17 +17,14 @@ body {
   font-family: var(--fonte-texto);
   font-size: 1.0625rem;
   line-height: 1.45;
-  transition:
-    background-color var(--duracao-noite) ease,
-    color var(--duracao-noite) ease;
 }
 
 h1,
 h2,
 h3 {
   font-family: var(--fonte-titulo);
-  font-weight: 600;
-  line-height: 1.05;
+  font-weight: 700;
+  line-height: 1;
   margin: 0;
 }
 
@@ -39,32 +37,32 @@ button {
 }
 
 :focus-visible {
-  outline: 3px solid var(--coral);
+  outline: 3px solid var(--janela);
   outline-offset: 3px;
 }
 
-/* Botão principal: "apertável", afunda ao toque */
+/* Botão principal: bloco âmbar com sombra dura lilás; afunda ao toque */
 .botao-principal {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 100%;
+  width: calc(100% - 6px);
   min-height: var(--alvo-principal);
-  border: 0;
-  border-radius: var(--raio-pilula);
-  background: var(--acao-fundo);
-  color: var(--acao-texto);
+  border: var(--borda) solid var(--janela);
+  border-radius: 0;
+  background: var(--janela);
+  color: var(--noite);
   font-family: var(--fonte-titulo);
   font-weight: 700;
-  font-size: 1.375rem;
-  box-shadow: 0 6px 0 var(--acao-degrau);
+  font-size: 1.625rem;
+  box-shadow: 6px 6px 0 var(--linha);
   cursor: pointer;
   transition:
-    transform var(--duracao-dia) ease,
-    box-shadow var(--duracao-dia) ease;
+    transform var(--duracao) steps(2),
+    box-shadow var(--duracao) steps(2);
 }
 
 .botao-principal:active {
-  transform: translateY(6px);
-  box-shadow: 0 0 0 var(--acao-degrau);
+  transform: translate(6px, 6px);
+  box-shadow: 0 0 0 var(--linha);
 }
