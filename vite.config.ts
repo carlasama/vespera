@@ -3,6 +3,10 @@ import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
+  build: {
+    // Nunca embutir arquivos como data: URI: a política de segurança (public/_headers) bloqueia.
+    assetsInlineLimit: 0,
+  },
   plugins: [
     react(),
     VitePWA({

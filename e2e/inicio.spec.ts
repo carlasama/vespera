@@ -27,3 +27,12 @@ for (const tema of ['dia', 'noite'] as const) {
     expect(resultado.violations).toEqual([]);
   });
 }
+
+test('não embute arquivos como data: URI (a política de segurança bloquearia)', async ({ page }) => {
+  await page.goto('/');
+  const folhas = await page.locator('link[rel="stylesheet"]').evaluateAll((ls) => ls.map((l) => (l as HTMLLinkElement).href));
+  for (const href of folhas) {
+    const css = await (await page.request.get(href)).text();
+    expect(css).not.toContain('url(data:');
+  }
+});
