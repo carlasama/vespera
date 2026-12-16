@@ -36,11 +36,26 @@ Na Cloudflare: **Workers & Pages → Create → Pages → Connect to Git**, esco
 Cada push na `main` publica o app; cada pull request ganha um link de teste próprio.
 Os cabeçalhos de segurança ficam em `public/_headers`.
 
+## Conta e sincronização (fase 2)
+
+A conta é opcional: sem ela, tudo fica só no aparelho. Com ela, cada toque é salvo no aparelho
+e enviado ao Supabase (São Paulo) quando houver internet; a mudança mais recente de cada linha vence.
+
+1. **Tabelas:** no Supabase, abra **SQL Editor → New query**, cole `supabase/migrations/0001_conta_e_sincronizacao.sql` e clique em **Run**.
+2. **Código de 6 dígitos:** em **Authentication → Emails → Magic Link**, troque o texto por um que mostre `{{ .Token }}`; em **Authentication → Sign In / Providers → Email**, deixe **Email OTP Length** em 6.
+3. **Chaves:** o endereço do projeto e a chave pública (anon) ficam em `.env.production`
+   (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`); o endereço também vai em `connect-src` no `public/_headers`.
+   A chave anon pode ficar no código: quem protege os dados é o RLS. A chave `service_role` nunca entra no app.
+
+Os testes usam uma nuvem falsa em memória (`e2e/nuvem-falsa.ts`), nunca o Supabase de verdade.
+
 ## Estrutura
 
 ```
 src/
   regras/        regras do método, puras e testadas (tema, sequência, 66 dias…)
+  dados/         banco no aparelho (Dexie), ações, sincronização com o Supabase
+supabase/        SQL das tabelas, RLS e exclusão de conta
   styles/        marca: tokens.css (cores, fontes, formas) e base.css
   App.tsx        telas
 e2e/             testes de ponta a ponta com Playwright

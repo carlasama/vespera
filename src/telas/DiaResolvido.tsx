@@ -4,6 +4,7 @@ import { hora } from '../ui/formato';
 import { IconePixel } from '../ui/pixel';
 import { Janela, TresPalavras } from '../ui/Janela';
 import { Fachada } from '../ui/Fachada';
+import { LinkConta } from '../ui/LinkConta';
 
 interface Props {
   habito: Habito;
@@ -21,6 +22,9 @@ export function DiaResolvido({ habito, registro, config, dia, prepararAgora, reg
   return (
     <main className={`tela tela--palco tela--resolvido${fez ? ' tela--feito' : ''}`}>
       <div className="palco__foco">
+        <div className="topo">
+          <LinkConta />
+        </div>
         {fez ? (
           <>
             <div className="cascata">

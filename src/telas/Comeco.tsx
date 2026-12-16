@@ -5,6 +5,7 @@ import { IconeCheck, IconeMais } from '../ui/Icones';
 import { hora } from '../ui/formato';
 import { Janela } from '../ui/Janela';
 import { IconePixel, JanelaDoCastelo, type NomeIcone } from '../ui/pixel';
+import { LinkConta } from '../ui/LinkConta';
 
 /** O começo: 3 telas, uma decisão em cada. */
 export function Comeco() {
@@ -211,6 +212,7 @@ function PassoHabito({ modelo, escolher, seguir }: { modelo: ModeloHabito | null
           <span className="suave">Dia ruim também conta.</span>
         </div>
       )}
+      <LinkConta texto="Já usa a Véspera em outro aparelho? Entrar" />
       <div className="empurra" />
       <div className="acao-final">
         <button type="button" className="botao-principal" disabled={!modelo} onClick={seguir}>

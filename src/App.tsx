@@ -9,6 +9,8 @@ import { Noite } from './telas/Noite';
 import { BoaNoite } from './telas/BoaNoite';
 import { Momento, NaoDeu } from './telas/Momento';
 import { DiaResolvido } from './telas/DiaResolvido';
+import { Conta } from './telas/Conta';
+import { sincronizar } from './dados/sincronizar';
 import './App.css';
 
 /** Relógio que atualiza a cada 30 s (a tela certa depende da hora). */
@@ -26,13 +28,40 @@ function useAgora(): Date {
   return agora;
 }
 
+/** A conta abre em #conta, para o botão voltar do celular funcionar. */
+function useRota(): string {
+  const [rota, setRota] = useState(() => window.location.hash);
+  useEffect(() => {
+    const mudar = () => setRota(window.location.hash);
+    window.addEventListener('hashchange', mudar);
+    return () => window.removeEventListener('hashchange', mudar);
+  }, []);
+  return rota;
+}
+
+function fecharConta() {
+  window.history.replaceState(null, '', window.location.pathname + window.location.search);
+  window.dispatchEvent(new HashChangeEvent('hashchange'));
+}
+
 export function App() {
   const agora = useAgora();
+  const rota = useRota();
   const [prepararEm, setPrepararEm] = useState<string | null>(null);
   const [naoDeuAberto, setNaoDeuAberto] = useState(false);
 
   useEffect(() => {
     void pedirArmazenamentoPersistente();
+    // Com conta: sincroniza ao abrir, ao voltar para o app e quando a internet volta.
+    void sincronizar();
+    const aoVoltar = () => document.visibilityState === 'visible' && void sincronizar();
+    const aoConectar = () => void sincronizar();
+    document.addEventListener('visibilitychange', aoVoltar);
+    window.addEventListener('online', aoConectar);
+    return () => {
+      document.removeEventListener('visibilitychange', aoVoltar);
+      window.removeEventListener('online', aoConectar);
+    };
   }, []);
 
   const dados = useLiveQuery(async () => {
@@ -73,8 +102,10 @@ export function App() {
   }
   if (naoDeuAberto && habito && registroHoje?.resultado === 'nao-deu') tela = 'dia-resolvido';
 
+  const contaAberta = rota === '#conta';
+
   // Ao trocar de tela, o foco vai para o título (leitores de tela anunciam a mudança).
-  const chave = `${tela}-${naoDeuAberto}`;
+  const chave = `${tela}-${naoDeuAberto}-${contaAberta}`;
   useEffect(() => {
     const titulo = document.querySelector<HTMLElement>('main h1');
     if (titulo) {
@@ -84,6 +115,7 @@ export function App() {
   }, [chave]);
 
   if (tela === 'carregando') return <main className="tela" aria-busy="true" />;
+  if (contaAberta) return <Conta voltar={fecharConta} />;
   if (tela === 'comeco' || !habito || !config || !dados) return <Comeco />;
 
   const noitesComFuiDeitar = new Set(dados.registros.filter((r) => r.fuiDeitarEm).map((r) => r.dia));

@@ -6,6 +6,7 @@ import { hora } from '../ui/formato';
 import { IconePixel } from '../ui/pixel';
 import { Janela } from '../ui/Janela';
 import { Fachada } from '../ui/Fachada';
+import { LinkConta } from '../ui/LinkConta';
 
 interface Props {
   habito: Habito;
@@ -25,6 +26,9 @@ export function BoaNoite({ habito, registro, config, dia, registros }: Props) {
   return (
     <main className="tela tela--palco tela--boa-noite">
       <div className="palco__foco palco__foco--centro">
+        <div className="topo">
+          <LinkConta />
+        </div>
         <div className="empurra" />
         <IconePixel nome="lua" escala={8} />
         <h1 className="titulo titulo--grande">
