@@ -101,12 +101,22 @@ export function App() {
           horaDeitar={horaDeitar}
           temPlano={!!config.planoDeitar}
           primeiraVez={habito.comecouEm === hoje && dados.registros.length === 0}
+          registros={dados.registros}
         />
       );
     case 'boa-noite':
       return registroVespera ? <BoaNoite habito={habito} registro={registroVespera} config={config} dia={diaVespera} /> : null;
     case 'momento':
-      return <Momento agora={agora} habito={habito} dia={hoje} aoNaoDeu={() => setNaoDeuAberto(true)} />;
+      return (
+        <Momento
+          agora={agora}
+          habito={habito}
+          dia={hoje}
+          aoNaoDeu={() => setNaoDeuAberto(true)}
+          registros={dados.registros}
+          totalItens={dados.itens.length}
+        />
+      );
     case 'dia-resolvido':
       if (!registroHoje) return null;
       if (naoDeuAberto && registroHoje.resultado === 'nao-deu') {

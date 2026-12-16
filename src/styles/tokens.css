@@ -25,6 +25,10 @@
   --alvo-minimo: 3rem; /* 48 px */
   --alvo-principal: 4rem; /* 64 px */
 
+  /* Espaço e estrutura */
+  --respiro: 1rem; /* entre blocos de uma coluna */
+  --coluna: 30rem; /* largura da coluna no celular e nas telas de momento único */
+
   /* Movimento */
   --duracao: 160ms;
 

@@ -4,7 +4,14 @@
  * O contorno é calculado a partir do desenho, então mudar o mapa basta.
  */
 
-const COR = { fundo: '#08091A', linha: '#7C86E8', miolo: '#EEF1FA', ambar: '#F2A93B' } as const;
+const COR = {
+  fundo: '#08091A',
+  linha: '#7C86E8',
+  linhaFraca: '#2E3266',
+  apagada: '#2B2850',
+  miolo: '#EEF1FA',
+  ambar: '#F2A93B',
+} as const;
 
 const MAPAS = {
   lanterna: [
@@ -171,6 +178,33 @@ export function Janelinha({ acesa, escala = 3 }: { acesa: boolean; escala?: numb
       <path fill={acesa ? COR.ambar : COR.linha} d="M2 0h4v1h1v1h1v8h-8v-8h1v-1h1z" />
       <path fill={acesa ? COR.ambar : COR.fundo} d="M2 1h4v1h1v7h-6v-7h1z" />
       {acesa && <path fill={COR.fundo} d="M2 5h1v1h1v-1h1v-1h1v-1h1v1h-1v1h-1v1h-1v1h-1v-1h-1z" />}
+    </svg>
+  );
+}
+
+/**
+ * Janela do castelo (fachada do ciclo). Mesma silhueta da Janelinha, com quatro estados:
+ * acesa (âmbar com ✓), hoje (contorno âmbar; o preparo da véspera "enche" a janela de baixo para cima),
+ * apagada (dia que passou, cheia de sombra) e futura (só um contorno fraco).
+ */
+export function JanelaDoCastelo({
+  estado,
+  preparo = 0,
+  escala = 4,
+}: {
+  estado: 'acesa' | 'apagada' | 'hoje' | 'futura';
+  preparo?: number;
+  escala?: number;
+}) {
+  const contorno = { acesa: COR.ambar, hoje: COR.ambar, apagada: COR.apagada, futura: COR.linhaFraca }[estado];
+  const miolo = { acesa: COR.ambar, hoje: COR.fundo, apagada: COR.apagada, futura: COR.fundo }[estado];
+  const linhasCheias = estado === 'hoje' ? Math.round(Math.min(1, Math.max(0, preparo)) * 7) : 0;
+  return (
+    <svg className="janelinha" width={8 * escala} height={10 * escala} viewBox="0 0 8 10" shapeRendering="crispEdges" aria-hidden="true">
+      <path fill={contorno} d="M2 0h4v1h1v1h1v8h-8v-8h1v-1h1z" />
+      <path fill={miolo} d="M2 1h4v1h1v7h-6v-7h1z" />
+      {linhasCheias > 0 && <path fill={COR.ambar} d={`M1 ${9 - linhasCheias}h6v${linhasCheias}h-6z`} />}
+      {estado === 'acesa' && <path fill={COR.fundo} d="M2 5h1v1h1v-1h1v-1h1v-1h1v1h-1v1h-1v1h-1v1h-1v-1h-1z" />}
     </svg>
   );
 }
