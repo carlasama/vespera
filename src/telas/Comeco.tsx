@@ -2,7 +2,9 @@ import { useId, useState } from 'react';
 import { criarHabito } from '../dados/acoes';
 import { CATALOGO, MAX_ITENS_VESPERA, modeloPersonalizado, type ModeloHabito } from '../regras/catalogo';
 import { IconeCheck, IconeMais } from '../ui/Icones';
-import { IconePixel, type NomeIcone } from '../ui/pixel';
+import { hora } from '../ui/formato';
+import { Janela } from '../ui/Janela';
+import { IconePixel, JanelaDoCastelo, type NomeIcone } from '../ui/pixel';
 
 /** O começo: 3 telas, uma decisão em cada. */
 export function Comeco() {
@@ -22,41 +24,108 @@ export function Comeco() {
   }
 
   return (
-    <main className="tela">
-      <Passos atual={passo} />
-      {passo === 1 && <PassoHabito modelo={modelo} escolher={escolher} seguir={() => setPasso(2)} />}
-      {passo === 2 && modelo && (
-        <PassoPlano
-          modelo={modelo}
-          gatilho={gatilho}
-          setGatilho={setGatilho}
-          horaHabito={horaHabito}
-          setHoraHabito={setHoraHabito}
-          acao={acao}
-          setAcao={setAcao}
-          voltar={() => setPasso(1)}
-          seguir={() => setPasso(3)}
-        />
-      )}
-      {passo === 3 && modelo && (
-        <PassoVespera
-          sugestoes={modelo.vespera}
-          itens={itens}
-          setItens={setItens}
-          voltar={() => setPasso(2)}
-          concluir={() =>
-            criarHabito({
-              nome: modelo.nome,
-              versaoMinima: modelo.versaoMinima,
-              gatilho: gatilho.trim(),
-              horaHabito,
-              primeiraAcao: acao.trim(),
-              itensVespera: itens,
-            })
-          }
-        />
-      )}
+    <main className="tela tela--palco tela--comeco">
+      <div className="palco__foco">
+        <Passos atual={passo} />
+        {passo === 1 && <PassoHabito modelo={modelo} escolher={escolher} seguir={() => setPasso(2)} />}
+        {passo === 2 && modelo && (
+          <PassoPlano
+            modelo={modelo}
+            gatilho={gatilho}
+            setGatilho={setGatilho}
+            horaHabito={horaHabito}
+            setHoraHabito={setHoraHabito}
+            acao={acao}
+            setAcao={setAcao}
+            voltar={() => setPasso(1)}
+            seguir={() => setPasso(3)}
+          />
+        )}
+        {passo === 3 && modelo && (
+          <PassoVespera
+            sugestoes={modelo.vespera}
+            itens={itens}
+            setItens={setItens}
+            voltar={() => setPasso(2)}
+            concluir={() =>
+              criarHabito({
+                nome: modelo.nome,
+                versaoMinima: modelo.versaoMinima,
+                gatilho: gatilho.trim(),
+                horaHabito,
+                primeiraAcao: acao.trim(),
+                itensVespera: itens,
+              })
+            }
+          />
+        )}
+      </div>
+      <aside className="palco__contexto" aria-label="Seu plano até aqui">
+        <PlanoRascunho passo={passo} modelo={modelo} gatilho={gatilho} horaHabito={horaHabito} acao={acao} itens={itens} />
+      </aside>
     </main>
+  );
+}
+
+/**
+ * No computador, o plano vai se montando ao lado de cada passo: a pessoa vê a frase inteira
+ * se formar, sem precisar lembrar do passo anterior (menos coisa pra segurar na cabeça).
+ */
+function PlanoRascunho({
+  passo,
+  modelo,
+  gatilho,
+  horaHabito,
+  acao,
+  itens,
+}: {
+  passo: number;
+  modelo: ModeloHabito | null;
+  gatilho: string;
+  horaHabito: string;
+  acao: string;
+  itens: string[];
+}) {
+  const vazio = <span className="suave">a escolher</span>;
+  const linha = (n: number) => `rascunho__linha${n === passo ? ' rascunho__linha--atual' : ''}`;
+  return (
+    <div className="rascunho">
+      <Janela rotulo="seu plano · rascunho" className="janela--sombra">
+        <dl className="rascunho__lista">
+          <div className={linha(1)}>
+            <dt>Hábito</dt>
+            <dd>{modelo ? modelo.nome : vazio}</dd>
+          </div>
+          <div className={linha(2)}>
+            <dt>Se-então</dt>
+            <dd>
+              {passo >= 2 && gatilho.trim() && acao.trim()
+                ? `Quando ${gatilho.trim()} às ${hora(horaHabito)}, então ${acao.trim()}.`
+                : vazio}
+            </dd>
+          </div>
+          <div className={linha(3)}>
+            <dt>Na véspera</dt>
+            <dd>
+              {passo >= 3 && itens.length > 0 ? (
+                <ul className="rascunho__itens">
+                  {itens.map((i) => (
+                    <li key={i}>{i}</li>
+                  ))}
+                </ul>
+              ) : (
+                vazio
+              )}
+            </dd>
+          </div>
+        </dl>
+      </Janela>
+      <div className="rascunho__castelo">
+        <JanelaDoCastelo estado="hoje" preparo={passo / 3} escala={4} />
+        <p className="suave">A primeira das 66 janelas do seu castelo acende quando o plano virar ação.</p>
+      </div>
+      <IconePixel nome="brilho" escala={5} className="rascunho__brilho" />
+    </div>
   );
 }
 
@@ -143,9 +212,11 @@ function PassoHabito({ modelo, escolher, seguir }: { modelo: ModeloHabito | null
         </div>
       )}
       <div className="empurra" />
-      <button type="button" className="botao-principal" disabled={!modelo} onClick={seguir}>
-        Continuar
-      </button>
+      <div className="acao-final">
+        <button type="button" className="botao-principal" disabled={!modelo} onClick={seguir}>
+          Continuar
+        </button>
+      </div>
     </>
   );
 }
@@ -203,10 +274,12 @@ function PassoPlano({ modelo, gatilho, setGatilho, horaHabito, setHoraHabito, ac
         </div>
       )}
       <div className="empurra" />
-      <p className="por-que">Por quê? Planos “se-então” ligam a ação a um sinal do dia.</p>
-      <button type="button" className="botao-principal" disabled={!pronto} onClick={seguir}>
-        Esse é o plano
-      </button>
+      <div className="acao-final">
+        <button type="button" className="botao-principal" disabled={!pronto} onClick={seguir}>
+          Esse é o plano
+        </button>
+        <p className="por-que">Por quê? Planos “se-então” ligam a ação a um sinal do dia.</p>
+      </div>
     </>
   );
 }
@@ -277,17 +350,19 @@ function PassoVespera({ sugestoes, itens, setItens, voltar, concluir }: PropsVes
         <span className="suave">Dá pra mudar depois.</span>
       </div>
       <div className="empurra" />
-      <button
-        type="button"
-        className="botao-principal"
-        disabled={itens.length === 0 || salvando}
-        onClick={async () => {
-          setSalvando(true);
-          await concluir();
-        }}
-      >
-        Começar hoje à noite
-      </button>
+      <div className="acao-final">
+        <button
+          type="button"
+          className="botao-principal"
+          disabled={itens.length === 0 || salvando}
+          onClick={async () => {
+            setSalvando(true);
+            await concluir();
+          }}
+        >
+          Começar hoje à noite
+        </button>
+      </div>
     </>
   );
 }

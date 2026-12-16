@@ -70,43 +70,61 @@ export function Momento({ agora, habito, dia, aoNaoDeu, registros, totalItens }:
 }
 
 /** Logo depois de "hoje não deu": registro neutro e motivo opcional, em 1 toque. */
-export function NaoDeu({ habito, dia, fechar }: { habito: Habito; dia: string; fechar: () => void }) {
+export function NaoDeu({
+  habito,
+  dia,
+  fechar,
+  registros,
+}: {
+  habito: Habito;
+  dia: string;
+  fechar: () => void;
+  /** Registros do hábito, para o castelo (só em tela larga): a janela de hoje aparece apagada, as outras seguem. */
+  registros: Registro[];
+}) {
   const [motivo, setMotivo] = useState<string | null>(null);
   return (
-    <main className="tela">
-      <Janela rotulo="tudo bem" className="janela--sombra">
-        <div className="janela__corpo--icone">
-          <IconePixel nome="gato" escala={5} />
-          <TresPalavras palavras={['sem culpa', 'sem sermão', 'amanhã tem outra']} />
+    <main className="tela tela--palco tela--nao-deu">
+      <div className="palco__foco">
+        <Janela rotulo="tudo bem" className="janela--sombra">
+          <div className="janela__corpo--icone">
+            <IconePixel nome="gato" escala={5} />
+            <TresPalavras palavras={['sem culpa', 'sem sermão', 'amanhã tem outra']} />
+          </div>
+        </Janela>
+        <h1 className="titulo">Tudo bem. Anotado.</h1>
+        <p className="sub suave">A janela de hoje fica apagada. As outras continuam acesas: um dia fora não desfaz o caminho.</p>
+        <p className="grupo-titulo">
+          Quer dizer o que pegou? <span className="suave">(opcional)</span>
+        </p>
+        <div className="chips">
+          {MOTIVOS.map((m) => (
+            <button
+              key={m}
+              type="button"
+              className="chip"
+              aria-pressed={motivo === m}
+              onClick={async () => {
+                setMotivo(m);
+                await registrarMotivo(habito.id, dia, m);
+                fechar();
+              }}
+            >
+              {m}
+            </button>
+          ))}
         </div>
-      </Janela>
-      <h1 className="titulo">Tudo bem. Anotado.</h1>
-      <p className="sub suave">A janela de hoje fica apagada. As outras continuam acesas: um dia fora não desfaz o caminho.</p>
-      <p className="grupo-titulo">
-        Quer dizer o que pegou? <span className="suave">(opcional)</span>
-      </p>
-      <div className="chips">
-        {MOTIVOS.map((m) => (
-          <button
-            key={m}
-            type="button"
-            className="chip"
-            aria-pressed={motivo === m}
-            onClick={async () => {
-              setMotivo(m);
-              await registrarMotivo(habito.id, dia, m);
-              fechar();
-            }}
-          >
-            {m}
+        <div className="empurra" />
+        <div className="acao-final">
+          <button type="button" className="botao-contorno" onClick={fechar}>
+            Fechar sem dizer
           </button>
-        ))}
+          <p className="por-que">Por quê? Perder um dia não atrapalha a formação do hábito.</p>
+        </div>
       </div>
-      <div className="empurra" />
-      <button type="button" className="botao-contorno" onClick={fechar}>
-        Fechar sem dizer
-      </button>
-      <p className="por-que">Por quê? Perder um dia não atrapalha a formação do hábito.</p>
+      <aside className="palco__contexto" aria-label="Seu castelo">
+        <Fachada registros={registros} dia={dia} preparo={0} tamanho="pequena" />
+      </aside>
     </main>
   );
 }

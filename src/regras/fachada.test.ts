@@ -26,6 +26,11 @@ describe('montarFachada', () => {
     expect(f.janelas[0]!.estado).toBe('acesa');
   });
 
+  it('depois de "hoje não deu", a janela de hoje fica apagada (como o texto da tela promete)', () => {
+    const f = montarFachada([{ dia: '2026-12-16', resultado: 'nao-deu' }], '2026-12-16');
+    expect(f.janelas[0]!.estado).toBe('apagada');
+  });
+
   it('depois de 66 dias, começa um novo ciclo', () => {
     const f = montarFachada([{ dia: '2026-01-01', resultado: 'fiz' }], '2026-03-08'); // 66 dias depois
     expect(f.ciclo).toBe(2);

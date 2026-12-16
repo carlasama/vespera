@@ -203,6 +203,28 @@ input[type='time']::-webkit-calendar-picker-indicator { filter: invert(1); }
 .momento__plano { display: flex; flex-direction: column; gap: var(--respiro); }
 .palco__contexto { display: none; }
 .acao-final { display: flex; flex-direction: column; gap: var(--respiro); }
+/* Telas de um momento só (boa noite): centradas no celular */
+.palco__foco--centro { align-items: center; text-align: center; }
+.palco__foco--centro > * { align-self: stretch; }
+.palco__foco--centro > .icone-pixel { align-self: center; }
+.palco__foco--centro .janela { text-align: left; }
+
+/* ---------- Começo: o rascunho do plano (só em tela larga) ---------- */
+.rascunho { position: relative; display: flex; flex-direction: column; gap: 1.75rem; }
+.rascunho__lista { display: flex; flex-direction: column; margin: 0; }
+.rascunho__linha {
+  display: flex; flex-direction: column; gap: 0.25rem;
+  padding: 0.875rem 1.125rem 0.875rem 1rem; border-left: 4px solid transparent;
+  border-top: var(--borda) dashed var(--linha-fraca);
+}
+.rascunho__linha:first-child { border-top: 0; }
+.rascunho__linha dt { font-size: 0.875rem; font-weight: 700; color: var(--texto-suave); letter-spacing: 0.04em; }
+.rascunho__linha dd { margin: 0; font-size: 1.125rem; }
+.rascunho__linha--atual { border-left-color: var(--janela); }
+.rascunho__linha--atual dt { color: var(--janela); }
+.rascunho__itens { margin: 0; padding-left: 1.125rem; }
+.rascunho__castelo { display: flex; align-items: center; gap: 1rem; max-width: 24rem; }
+.rascunho__brilho { position: absolute; top: -2.25rem; left: -2rem; }
 
 /* ---------- Tablet e janela média: coluna mais larga, o grupo centrado na altura (sem buraco no meio) ---------- */
 @media (min-width: 48rem) and (max-width: 63.99rem) {
@@ -229,6 +251,22 @@ input[type='time']::-webkit-calendar-picker-indicator { filter: invert(1); }
   .acao-final { flex-direction: row; align-items: center; gap: 1.75rem; margin-top: 0.5rem; }
   .tela--palco .botao-principal { flex: none; width: auto; min-width: 16rem; padding: 0 3rem; }
   .tela--palco .por-que { text-align: left; max-width: 16rem; }
+  .tela--palco .botao-contorno { flex: none; align-self: flex-start; min-width: 16rem; margin-right: 0; }
+  .tela--palco .link-inline { align-self: center; }
+
+  /* Começo: o passo à esquerda, o plano se montando à direita */
+  .tela--comeco { align-items: start; }
+  .tela--comeco .palco__foco { padding-top: 0.5rem; }
+  .tela--comeco .palco__contexto { padding-top: 7rem; }
+
+  /* Momento único: à esquerda, alinhado ao texto; o castelo responde à direita */
+  .palco__foco--centro { align-items: flex-start; text-align: left; }
+  .palco__foco--centro > .icone-pixel { align-self: flex-start; }
+  .palco__foco--centro .empurra { display: none; }
+  .tela--boa-noite .janela { max-width: 30rem; margin-top: 1rem; }
+  .tela--resolvido .palco__foco .empurra, .tela--nao-deu .palco__foco .empurra { flex: 0 0 0.5rem; }
+  .tela--feito .cascata { max-width: 34rem; }
+  .tela--resolvido .palco__foco > .janela, .tela--nao-deu .palco__foco > .janela { max-width: 30rem; }
 
   /* Momento: o plano em tipografia grande à esquerda, a janela "Fiz" como palco à direita */
   .tela--momento {
