@@ -105,7 +105,7 @@ export function App() {
         />
       );
     case 'boa-noite':
-      return registroVespera ? <BoaNoite habito={habito} registro={registroVespera} config={config} dia={diaVespera} /> : null;
+      return registroVespera ? <BoaNoite habito={habito} registro={registroVespera} config={config} dia={diaVespera} registros={dados.registros} /> : null;
     case 'momento':
       return (
         <Momento
@@ -120,7 +120,7 @@ export function App() {
     case 'dia-resolvido':
       if (!registroHoje) return null;
       if (naoDeuAberto && registroHoje.resultado === 'nao-deu') {
-        return <NaoDeu habito={habito} dia={hoje} fechar={() => setNaoDeuAberto(false)} />;
+        return <NaoDeu habito={habito} dia={hoje} fechar={() => setNaoDeuAberto(false)} registros={dados.registros} />;
       }
       return (
         <DiaResolvido
@@ -129,6 +129,7 @@ export function App() {
           config={config}
           dia={hoje}
           prepararAgora={() => setPrepararEm(hoje)}
+          registros={dados.registros}
         />
       );
   }
