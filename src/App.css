@@ -3,17 +3,12 @@
 /* ---------- Estrutura ---------- */
 .tela {
   min-height: 100dvh;
-  max-width: 30rem;
+  max-width: var(--coluna);
   margin: 0 auto;
-  padding: max(1.625rem, env(safe-area-inset-top)) 1.375rem max(1.75rem, env(safe-area-inset-bottom));
+  padding: max(1.5rem, env(safe-area-inset-top)) 1.375rem max(1.5rem, env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
-  gap: 1.125rem;
-  /* blocos discretos ao fundo, como janelas apagadas ao longe */
-  background:
-    linear-gradient(var(--noite-bloco), var(--noite-bloco)) right -1.5rem top 7rem / 7.5rem 5.5rem no-repeat,
-    linear-gradient(var(--noite-bloco), var(--noite-bloco)) left -1.25rem top 32rem / 6.5rem 8.5rem no-repeat,
-    linear-gradient(var(--noite-bloco), var(--noite-bloco)) right -2rem bottom 6rem / 8.5rem 6rem no-repeat;
+  gap: var(--respiro);
 }
 .tela--centro { align-items: center; text-align: center; }
 .tela--centro > * { align-self: stretch; }
@@ -23,14 +18,14 @@
 
 /* ---------- Texto ---------- */
 .titulo { font-size: 2.5rem; line-height: 1; }
-.titulo--grande { font-size: 3.25rem; line-height: 0.95; }
+.titulo--grande { font-size: clamp(2.625rem, 11vw, 3.25rem); line-height: 0.95; }
 .titulo:focus { outline: none; }
 .sub { font-size: 1.0625rem; }
 .suave { color: var(--texto-suave); }
 .destaque { color: var(--janela); }
 .etiqueta {
   align-self: flex-start; display: inline-flex; align-items: center; min-height: 1.875rem; padding: 0 0.625rem;
-  border: 2px solid var(--linha); font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+  border: 2px solid var(--linha); font-size: 0.875rem; font-weight: 700; letter-spacing: 0.06em;
 }
 .por-que { font-size: 0.875rem; color: var(--texto-suave); text-align: center; }
 .minima { font-weight: 700; font-size: 1.125rem; text-align: center; }
@@ -67,7 +62,7 @@
 .janela .lista { gap: 0; }
 .opcao, .item {
   display: flex; align-items: center; gap: 0.875rem; width: 100%;
-  min-height: 3.75rem; padding: 0 1rem; border-radius: 0;
+  min-height: 3.375rem; padding: 0 1rem; border-radius: 0;
   font-size: 1.125rem; text-align: left; cursor: pointer; color: var(--texto); background: var(--noite);
 }
 .opcao { border: var(--borda) solid var(--linha); }
@@ -131,11 +126,14 @@ input[type='time']::-webkit-calendar-picker-indicator { filter: invert(1); }
   color: inherit; text-decoration: underline; text-underline-offset: 3px; font-size: 1rem; cursor: pointer;
 }
 .link-inline { align-self: center; color: var(--texto-suave); }
-.janela .link-inline { min-height: 2.75rem; margin-left: 0.25rem; color: var(--janela); }
+.janela .link-inline { min-height: 2.75rem; color: var(--janela); }
 
 /* ---------- Noite ---------- */
 .janelinha { display: block; flex: none; }
-.deitar__hora { font-size: 1.0625rem; }
+.deitar { align-items: flex-start; gap: 0.875rem; }
+.deitar__texto { display: flex; flex-direction: column; gap: 0.125rem; min-width: 0; }
+.deitar__hora { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.5rem; font-size: 1.0625rem; }
+.deitar__hora .link-inline { min-height: 2.75rem; margin: -0.75rem 0; padding: 0 0.25rem; }
 
 /* ---------- O botão "Fiz": uma janela inteira com a lua ---------- */
 .fiz {
@@ -163,3 +161,100 @@ input[type='time']::-webkit-calendar-picker-indicator { filter: invert(1); }
 .confete { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10; }
 .cascata .brilho--1 { left: 6%; top: 1.5rem; }
 .cascata .brilho--2 { left: 46%; bottom: 0.5rem; }
+
+/* ---------- Castelo: fachada do ciclo (elemento-assinatura em tela larga) ---------- */
+.fachada { position: relative; }
+.fachada__janela .janela__corpo {
+  display: flex; flex-direction: column; gap: 1rem; padding: 1.25rem clamp(1rem, 1.6vw, 1.5rem) 1.375rem;
+}
+.fachada__resumo { font-weight: 700; font-size: 1.125rem; }
+.fachada__muro {
+  display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 0.875rem clamp(0.25rem, 0.8vw, 0.625rem);
+  padding: 1.75rem clamp(0.75rem, 1.6vw, 1.5rem) 1.5rem; background: var(--noite-bloco); border: var(--borda) solid var(--linha-fraca);
+  /* ameias do castelo: dentes quadrados sobre o muro */
+  position: relative; margin-top: 1rem;
+}
+.fachada__muro::before {
+  content: ''; position: absolute; left: -3px; right: -3px; top: calc(-1rem - 3px); height: 1rem;
+  background: repeating-linear-gradient(90deg, var(--linha-fraca) 0 1.5rem, transparent 1.5rem 3rem);
+}
+.fachada__muro .janelinha { width: 100%; max-width: 2.25rem; height: auto; justify-self: center; }
+.fachada--pequena .fachada__muro { gap: 0.5rem; padding: 1.25rem 1rem 1rem; }
+.fachada--pequena .fachada__muro .janelinha { max-width: 1.5rem; }
+.fachada--pequena .fachada__janela .janela__corpo { padding: 1rem 1.25rem 1.125rem; }
+.fachada--pequena .fachada__resumo { font-size: 1rem; }
+.fachada__legenda {
+  display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin: 0; padding: 0; list-style: none;
+  font-size: 0.9375rem; color: var(--texto-suave);
+}
+.fachada__legenda li { display: flex; align-items: center; gap: 0.5rem; }
+.fachada__lua { position: absolute; top: -5.25rem; left: -2.75rem; }
+
+/* ---------- Ponteiro fino: hover discreto (nada essencial depende dele) ---------- */
+@media (hover: hover) and (pointer: fine) {
+  .item:hover { background: var(--noite-bloco); }
+  .fiz:hover { border-color: var(--janela); }
+  .botao-contorno:hover, .botao-secundario:hover, .chip:hover { border-color: var(--texto); }
+  .botao-principal:hover { box-shadow: 6px 6px 0 var(--texto); }
+}
+
+/* ---------- Celular e tablet: uma coluna, a ação embaixo; o castelo fica para a tela larga ---------- */
+.palco__foco, .momento__acao { display: flex; flex-direction: column; gap: var(--respiro); flex: 1; }
+.momento__plano { display: flex; flex-direction: column; gap: var(--respiro); }
+.palco__contexto { display: none; }
+.acao-final { display: flex; flex-direction: column; gap: var(--respiro); }
+
+/* ---------- Tablet e janela média: coluna mais larga, o grupo centrado na altura (sem buraco no meio) ---------- */
+@media (min-width: 48rem) and (max-width: 63.99rem) {
+  .tela--palco { --coluna: 34rem; justify-content: center; }
+  .tela--palco .palco__foco, .tela--palco .momento__acao { flex: none; }
+  .tela--palco .empurra { flex: 0 0 1rem; }
+}
+
+/* ---------- Computador: foco + contexto ---------- */
+@media (min-width: 64rem) {
+  .tela--palco {
+    max-width: 82rem;
+    display: grid;
+    grid-template-columns: minmax(0, 38rem) minmax(22rem, 1fr);
+    column-gap: clamp(2.5rem, 6vw, 7.5rem);
+    align-items: center;
+    padding: clamp(2rem, 6vh, 4rem) clamp(2.5rem, 5vw, 4.5rem);
+  }
+  .palco__contexto { display: block; padding: 4.5rem 0 0; }
+  .palco__foco { gap: 1.25rem; }
+  .palco__foco .empurra { flex: 0 0 0.25rem; }
+  .tela--palco .titulo--grande { font-size: clamp(3rem, 4.4vw, 4rem); }
+  /* botões com largura natural, perto do conteúdo (Fitts), não esticados */
+  .acao-final { flex-direction: row; align-items: center; gap: 1.75rem; margin-top: 0.5rem; }
+  .tela--palco .botao-principal { flex: none; width: auto; min-width: 16rem; padding: 0 3rem; }
+  .tela--palco .por-que { text-align: left; max-width: 16rem; }
+
+  /* Momento: o plano em tipografia grande à esquerda, a janela "Fiz" como palco à direita */
+  .tela--momento {
+    grid-template-columns: minmax(0, 1fr) minmax(24rem, 30rem);
+    grid-template-areas: 'plano acao' 'castelo acao';
+    grid-template-rows: auto auto;
+    align-content: center;
+    row-gap: 3rem;
+  }
+  .momento__plano { grid-area: plano; }
+  .momento__acao { grid-area: acao; align-self: center; flex: none; }
+  .momento__acao .empurra { display: none; }
+  .momento__castelo { grid-area: castelo; align-self: start; max-width: 26rem; padding-top: 0.5rem; }
+  .titulo--plano { font-size: clamp(3rem, 4.6vw, 4.5rem); line-height: 1.02; }
+  .tela--momento .plano-do-dia__rotulo { font-size: 1.25rem; }
+  .tela--momento .fiz__corpo { padding: 1.25rem 1.25rem 1.75rem; gap: 0.75rem; }
+  .tela--momento .fiz .icone-pixel { width: 13rem; height: auto; }
+  .tela--momento .fiz__palavra { font-size: 5rem; }
+  .tela--momento .minima { font-size: 1.1875rem; }
+  .tela--momento .botao-contorno { align-self: center; margin-right: 0; min-width: 14rem; }
+}
+
+/* Notebook baixo: a ação continua acima da dobra */
+@media (min-width: 64rem) and (max-height: 50rem) {
+  .palco__foco { gap: 0.875rem; }
+  .tela--palco .item { min-height: 3rem; }
+  .fachada--grande .fachada__muro { row-gap: 0.5rem; padding-block: 1.25rem 1rem; }
+  .fachada--grande .fachada__muro .janelinha { max-width: 1.875rem; }
+}

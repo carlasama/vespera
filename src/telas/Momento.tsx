@@ -1,58 +1,70 @@
 import { useState } from 'react';
 import { registrarFiz, registrarMotivo, registrarNaoDeu } from '../dados/acoes';
-import { MOTIVOS, type Habito } from '../dados/db';
+import { MOTIVOS, type Habito, type Registro } from '../dados/db';
 import { hora, quando } from '../ui/formato';
 import { IconePixel } from '../ui/pixel';
 import { Janela, JanelaBarra, TresPalavras } from '../ui/Janela';
 import { celebrar } from '../ui/celebrar';
+import { Fachada } from '../ui/Fachada';
 
 interface Props {
   agora: Date;
   habito: Habito;
   dia: string;
   aoNaoDeu: () => void;
+  /** Registros do hábito e tamanho do checklist, para a fachada do castelo (só em tela larga). */
+  registros: Registro[];
+  totalItens: number;
 }
 
 /** O momento do hábito: a janela da lua é o "Fiz"; abaixo, "Hoje não deu". */
-export function Momento({ agora, habito, dia, aoNaoDeu }: Props) {
+export function Momento({ agora, habito, dia, aoNaoDeu, registros, totalItens }: Props) {
+  const preparados = registros.find((r) => r.dia === dia)?.itensFeitos.length ?? 0;
   return (
-    <main className="tela">
-      <p className="etiqueta">{quando(agora)}</p>
-      <div className="plano-do-dia">
-        <p className="plano-do-dia__rotulo">
-          Seu plano: quando {habito.gatilho} às {hora(habito.horaHabito)},
-        </p>
-        <h1 className="titulo">Então: {habito.primeiraAcao}.</h1>
+    <main className="tela tela--palco tela--momento">
+      <div className="momento__plano">
+        <p className="etiqueta">{quando(agora)}</p>
+        <div className="plano-do-dia">
+          <p className="plano-do-dia__rotulo">
+            Seu plano: quando {habito.gatilho} às {hora(habito.horaHabito)},
+          </p>
+          <h1 className="titulo titulo--plano">Então: {habito.primeiraAcao}.</h1>
+        </div>
       </div>
-      <div className="empurra" />
-      <button
-        type="button"
-        className="fiz"
-        aria-label={`Fiz: registrar ${habito.nome.toLowerCase()} de hoje`}
-        onClick={() => {
-          celebrar(true);
-          void registrarFiz(habito.id, dia);
-        }}
-      >
-        <JanelaBarra rotulo="um toque" />
-        <span className="fiz__corpo">
-          <TresPalavras palavras={['só chegar', 'já conta', 'sem pressa']} />
-          <IconePixel nome="lua" escala={7} />
-          <span className="fiz__palavra">Fiz</span>
-        </span>
-      </button>
-      <p className="minima">{habito.versaoMinima}</p>
-      <div className="empurra" />
-      <button
-        type="button"
-        className="botao-contorno"
-        onClick={() => {
-          aoNaoDeu();
-          void registrarNaoDeu(habito.id, dia);
-        }}
-      >
-        Hoje não deu
-      </button>
+      <div className="momento__acao">
+        <div className="empurra" />
+        <button
+          type="button"
+          className="fiz"
+          aria-label={`Fiz: registrar ${habito.nome.toLowerCase()} de hoje`}
+          onClick={() => {
+            celebrar(true);
+            void registrarFiz(habito.id, dia);
+          }}
+        >
+          <JanelaBarra rotulo="um toque" />
+          <span className="fiz__corpo">
+            <TresPalavras palavras={['só chegar', 'já conta', 'sem pressa']} />
+            <IconePixel nome="lua" escala={7} />
+            <span className="fiz__palavra">Fiz</span>
+          </span>
+        </button>
+        <p className="minima">{habito.versaoMinima}</p>
+        <div className="empurra" />
+        <button
+          type="button"
+          className="botao-contorno"
+          onClick={() => {
+            aoNaoDeu();
+            void registrarNaoDeu(habito.id, dia);
+          }}
+        >
+          Hoje não deu
+        </button>
+      </div>
+      <aside className="palco__contexto momento__castelo" aria-label="Seu castelo">
+        <Fachada registros={registros} dia={dia} preparo={totalItens ? preparados / totalItens : 0} tamanho="pequena" />
+      </aside>
     </main>
   );
 }
