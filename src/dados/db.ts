@@ -3,8 +3,8 @@ import type { PlanoDeitar } from '../regras/deitar';
 
 /**
  * Banco local no aparelho (IndexedDB). Tudo é salvo aqui primeiro, na hora do toque,
- * para funcionar sem internet. A sincronização com o servidor entra na fase 2.
- * Ids são UUIDs para facilitar essa sincronização.
+ * para funcionar sem internet. Com conta, cada mudança entra na fila `pendentes` e é enviada
+ * ao servidor quando houver conexão (ver sincronizar.ts). Ids são UUIDs.
  */
 
 export interface Config {
@@ -17,6 +17,7 @@ export interface Config {
   /** A pessoa já respondeu "agora não" ao plano de deitar mais cedo. */
   planoDeitarRecusado?: boolean;
   criadoEm: string;
+  atualizadoEm: string;
 }
 
 export type StatusHabito = 'ativo' | 'firme' | 'arquivado';
@@ -31,6 +32,7 @@ export interface Habito {
   status: StatusHabito;
   /** AAAA-MM-DD */
   comecouEm: string;
+  atualizadoEm: string;
 }
 
 export interface ItemVespera {
@@ -39,6 +41,7 @@ export interface ItemVespera {
   texto: string;
   ordem: number;
   ativo: boolean;
+  atualizadoEm: string;
 }
 
 export type Resultado = 'fiz' | 'nao-deu';
@@ -61,11 +64,38 @@ export interface Registro {
   atualizadoEm: string;
 }
 
+export type Tabela = 'config' | 'habitos' | 'itensVespera' | 'registros';
+
+/** Uma linha mudada no aparelho que ainda não foi enviada ao servidor. */
+export interface Pendente {
+  /** `${tabela}:${id}` */
+  chave: string;
+  tabela: Tabela;
+  id: string;
+  /** Quando foi marcada; se mudar durante o envio, a linha continua pendente. */
+  marcadaEm: string;
+}
+
+/** A conta ligada neste aparelho, se houver. A sessão do login fica com o cliente do Supabase. */
+export interface Conta {
+  id: 'conta';
+  userId: string;
+  email: string;
+  /** Quando a pessoa marcou o consentimento neste aparelho (vai para profiles.consented_at). */
+  consentiuEm: string;
+  /** Até onde já buscamos mudanças do servidor (changed_at, hora do servidor). */
+  recebidoAte?: string;
+  /** Última sincronização completa, para mostrar em Conta. */
+  sincronizadoEm?: string;
+}
+
 export class BancoVespera extends Dexie {
   config!: EntityTable<Config, 'id'>;
   habitos!: EntityTable<Habito, 'id'>;
   itensVespera!: EntityTable<ItemVespera, 'id'>;
   registros!: EntityTable<Registro, 'id'>;
+  pendentes!: EntityTable<Pendente, 'chave'>;
+  meta!: EntityTable<Conta, 'id'>;
 
   constructor() {
     super('vespera');
@@ -75,6 +105,15 @@ export class BancoVespera extends Dexie {
       itensVespera: 'id, habitoId',
       registros: 'id, habitoId, dia',
     });
+    // Fase 2: data de alteração em tudo (para sincronizar) e a fila do que falta enviar.
+    this.version(2)
+      .stores({ pendentes: 'chave, tabela', meta: 'id' })
+      .upgrade(async (tx) => {
+        const agora = new Date().toISOString();
+        await tx.table('config').toCollection().modify((c: Config) => (c.atualizadoEm ??= agora));
+        await tx.table('habitos').toCollection().modify((h: Habito) => (h.atualizadoEm ??= agora));
+        await tx.table('itensVespera').toCollection().modify((i: ItemVespera) => (i.atualizadoEm ??= agora));
+      });
   }
 }
 

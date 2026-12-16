@@ -20,5 +20,7 @@ export default defineConfig({
     url: 'http://localhost:4173',
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
+    // A conta nos testes usa uma nuvem falsa (e2e/nuvem-falsa.ts), nunca o Supabase de verdade.
+    env: { VITE_SUPABASE_URL: 'https://nuvem-de-teste.supabase.co', VITE_SUPABASE_ANON_KEY: 'chave-de-teste' },
   },
 });

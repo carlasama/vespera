@@ -203,6 +203,31 @@ input[type='time']::-webkit-calendar-picker-indicator { filter: invert(1); }
 .momento__plano { display: flex; flex-direction: column; gap: var(--respiro); }
 .palco__contexto { display: none; }
 .acao-final { display: flex; flex-direction: column; gap: var(--respiro); }
+
+/* ---------- Conta ---------- */
+.topo { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 0; }
+.topo:empty { display: none; }
+.link-conta {
+  margin-left: auto; display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 0.25rem;
+  color: var(--texto-suave); text-decoration: underline; text-underline-offset: 3px; font-size: 0.9375rem;
+}
+.palco__foco > .link-conta { margin-left: 0; align-self: flex-start; }
+.conta__form { display: flex; flex-direction: column; gap: var(--respiro); flex: 1; }
+.conta__codigo { font-size: 1.75rem; font-weight: 700; letter-spacing: 0.3em; max-width: 14rem; }
+.consentimento { display: flex; gap: 0.875rem; align-items: flex-start; cursor: pointer; font-size: 1rem; }
+.consentimento input {
+  appearance: none; flex: none; width: 1.75rem; height: 1.75rem; min-height: 0; padding: 0; margin: 0;
+  border: var(--borda) solid var(--linha); background: var(--noite); cursor: pointer; display: grid; place-content: center;
+}
+.consentimento input:checked { background: var(--janela); border-color: var(--janela); }
+.consentimento input:checked::after { content: ''; width: 0.5rem; height: 0.875rem; border: solid var(--noite); border-width: 0 3px 3px 0; transform: translateY(-2px) rotate(45deg); }
+.conta__erro { color: var(--janela); font-weight: 700; }
+.conta__links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem 1.25rem; }
+.conta__acoes { display: flex; flex-direction: column; gap: 0.75rem; }
+.conta__acoes .link-inline { align-self: center; }
+.conta__lista { margin: 0; padding-left: 1.125rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.conta__privacidade { display: flex; flex-direction: column; gap: var(--respiro); }
+.botao-perigo { border-color: var(--janela); color: var(--janela); }
 /* Telas de um momento só (boa noite): centradas no celular */
 .palco__foco--centro { align-items: center; text-align: center; }
 .palco__foco--centro > * { align-self: stretch; }
@@ -253,6 +278,14 @@ input[type='time']::-webkit-calendar-picker-indicator { filter: invert(1); }
   .tela--palco .por-que { text-align: left; max-width: 16rem; }
   .tela--palco .botao-contorno { flex: none; align-self: flex-start; min-width: 16rem; margin-right: 0; }
   .tela--palco .link-inline { align-self: center; }
+
+  /* Conta: o formulário à esquerda, o que fica guardado à direita */
+  .tela--conta { align-items: start; }
+  .tela--conta .palco__foco { padding-top: 0.5rem; }
+  .conta__privacidade { padding-top: 7rem; max-width: 30rem; }
+  .conta__acoes { flex-direction: row; flex-wrap: wrap; align-items: center; }
+  .tela--palco .conta__acoes .botao-contorno { align-self: auto; }
+  .conta__links { justify-content: flex-start; }
 
   /* Começo: o passo à esquerda, o plano se montando à direita */
   .tela--comeco { align-items: start; }

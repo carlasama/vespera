@@ -6,6 +6,7 @@ import { IconePixel, Janelinha } from '../ui/pixel';
 import { Janela } from '../ui/Janela';
 import { celebrar } from '../ui/celebrar';
 import { Fachada } from '../ui/Fachada';
+import { LinkConta } from '../ui/LinkConta';
 
 interface Props {
   agora: Date;
@@ -29,7 +30,10 @@ export function Noite({ agora, habito, itens, registro, dia, horaDeitar, temPlan
   return (
     <main className="tela tela--palco">
       <div className="palco__foco">
-        <p className="etiqueta">{quando(agora)}</p>
+        <div className="topo">
+          <p className="etiqueta">{quando(agora)}</p>
+          <LinkConta />
+        </div>
         <h1 className="titulo titulo--grande">{primeiraVez ? 'Sua primeira véspera' : 'Acenda a véspera'}</h1>
         <p className="sub suave" aria-live="polite">
           {falta === 0 ? 'Tudo pronto.' : 'Cada coisa pronta acende uma janela.'}
